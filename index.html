@@ -1,0 +1,926 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quest ToDo RPG</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 15px;
+    font-family: "Yu Gothic", sans-serif;
+    color: white;
+    background: linear-gradient(135deg, #17162f, #343064, #17162f);
+    min-height: 100vh;
+}
+
+header {
+    text-align: center;
+    padding: 15px;
+}
+
+h1 {
+    color: #ffe28a;
+    text-shadow: 0 0 15px orange;
+}
+
+.status, nav, .battle-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.status div {
+    background: #464174;
+    border: 1px solid #827bc1;
+    border-radius: 10px;
+    padding: 10px 15px;
+}
+
+button {
+    border: none;
+    border-radius: 9px;
+    padding: 11px 16px;
+    color: white;
+    background: #6963bd;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    filter: brightness(1.2);
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+nav button {
+    background: #454174;
+    border: 1px solid #8881c7;
+}
+
+nav button.active {
+    background: #e7a632;
+    color: #2a2044;
+}
+
+main {
+    max-width: 850px;
+    margin: auto;
+}
+
+.panel {
+    display: none;
+    padding: 20px;
+    background: #292750;
+    border: 1px solid #7169a9;
+    border-radius: 16px;
+}
+
+.panel.active { display: block; }
+
+h2 { color: #ffe28a; }
+
+input[type="text"] {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.add-row {
+    display: flex;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.add-row input { flex: 1; min-width: 0; }
+
+.add-row button {
+    background: #e7a632;
+    color: #2a2044;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #454174;
+    border-radius: 9px;
+    padding: 12px;
+    margin: 10px 0;
+}
+
+.task input {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.task-text {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.task.done .task-text {
+    text-decoration: line-through;
+    color: #aaa;
+}
+
+.task button {
+    padding: 7px 10px;
+    font-size: 12px;
+}
+
+.delete-btn { background: #a54459; }
+.read-btn { background: #378b9c; }
+
+.progress-bg, .hp-bg {
+    height: 15px;
+    border-radius: 20px;
+    background: #15142b;
+    overflow: hidden;
+    margin: 10px 0 18px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #64e6a1;
+    transition: width 0.3s;
+}
+
+.hp-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ff4568, #ffb15d);
+    transition: width 0.3s;
+}
+
+.ticket {
+    text-align: center;
+    padding: 15px;
+    background: #3d396e;
+    border-radius: 12px;
+    border: 1px solid #827bc1;
+}
+
+.ticket strong {
+    color: #ffe28a;
+    font-size: 28px;
+}
+
+.battle-area {
+    margin-top: 15px;
+    text-align: center;
+    padding: 20px;
+    border-radius: 14px;
+    background: radial-gradient(circle, #49427e, #222044);
+}
+
+.monster {
+    display: inline-block;
+    font-size: 100px;
+    margin: 15px;
+    animation: idle 2s infinite ease-in-out;
+    filter: drop-shadow(0 0 14px #c8a6ff);
+}
+
+.monster.boss {
+    filter: drop-shadow(0 0 25px #ff65d8);
+    animation: bossIdle 1.5s infinite ease-in-out;
+}
+
+.monster.hit { animation: hit 0.4s; }
+.monster.attack { animation: attack 0.4s; }
+
+@keyframes idle {
+    0%,100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-12px) rotate(3deg); }
+}
+
+@keyframes bossIdle {
+    0%,100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-15px) scale(1.1); }
+}
+
+@keyframes hit {
+    0%,100% { transform: translateX(0); opacity: 1; }
+    25% { transform: translateX(-12px); opacity: .3; }
+    50% { transform: translateX(12px); opacity: 1; }
+    75% { transform: translateX(-8px); opacity: .4; }
+}
+
+@keyframes attack {
+    0% { transform: translateX(0) scale(1); }
+    50% { transform: translateX(40px) scale(1.2); }
+    100% { transform: translateX(0) scale(1); }
+}
+
+.start-btn {
+    background: #e7a632;
+    color: #282044;
+    font-size: 17px;
+}
+
+.attack-btn {
+    background: #e34d62;
+    font-size: 18px;
+    padding: 14px 25px;
+}
+
+.message {
+    color: #ffe28a;
+    font-weight: bold;
+    min-height: 28px;
+    margin: 15px 0;
+}
+
+.shop-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    margin: 12px 0;
+    background: #454174;
+    border-radius: 10px;
+}
+
+.shop-item p { color: #ccc9e9; }
+
+.shop-item button {
+    background: #e7a632;
+    color: #292044;
+}
+
+.small {
+    font-size: 13px;
+    color: #c5c1e5;
+}
+
+@media(max-width: 550px) {
+    .task { flex-wrap: wrap; }
+    .shop-item { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>⚔ QUEST TO DO RPG ⚔</h1>
+    <p>タスクをクリアしてモンスターを倒そう！</p>
+
+    <div class="status">
+        <div>🪙 コイン：<span id="coins">0</span></div>
+        <div>⭐ レベル：<span id="level">1</span></div>
+        <div>✨ EXP：<span id="exp">0</span></div>
+        <div>🏆 討伐数：<span id="kills">0</span></div>
+    </div>
+</header>
+
+<nav>
+    <button class="active" data-tab="tasks">📜 タスク</button>
+    <button data-tab="battle">⚔ バトル</button>
+    <button data-tab="shop">🏪 ショップ</button>
+    <button id="musicBtn">🎵 BGM ON</button>
+</nav>
+
+<main>
+
+<section id="tasks" class="panel active">
+    <h2>📜 クエスト一覧</h2>
+    <p>タスクを1つ完了すると、対戦チケットが1枚もらえます。</p>
+
+    <div class="add-row">
+        <input id="taskInput" type="text" placeholder="タスクを入力してください">
+        <button id="addTaskBtn">追加</button>
+    </div>
+
+    <p>達成状況：<span id="progressText">0 / 0</span></p>
+    <div class="progress-bg">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div id="taskList"></div>
+</section>
+
+<section id="battle" class="panel">
+    <h2>⚔ モンスターバトル</h2>
+
+    <div class="ticket">
+        🎟 対戦チケット
+        <br>
+        <strong id="tickets">0</strong> 枚
+        <p class="small">タスク1つにつきチケット1枚！</p>
+    </div>
+
+    <div class="battle-area">
+        <div id="monster" class="monster">❔</div>
+        <h2 id="monsterName">モンスターはいません</h2>
+
+        <p id="monsterHpText">HP：---</p>
+        <div class="hp-bg">
+            <div id="monsterHpBar" class="hp-fill" style="width:0%"></div>
+        </div>
+
+        <p id="battleInfo">チケットを手に入れて対戦しよう！</p>
+
+        <div class="battle-buttons">
+            <button id="startBattleBtn" class="start-btn">対戦する！</button>
+            <button id="attackBtn" class="attack-btn" disabled>⚔ 攻撃する！</button>
+        </div>
+
+        <div id="battleMessage" class="message">
+            バトルを始めよう！
+        </div>
+    </div>
+
+    <p class="small">
+        攻撃ボタンを押すとモンスターのHPが減ります。
+        自分でHPを0にして討伐しよう！
+    </p>
+</section>
+
+<section id="shop" class="panel">
+    <h2>🏪 ショップ</h2>
+    <p>所持コイン：🪙 <span id="shopCoins">0</span></p>
+
+    <div class="shop-item">
+        <div>
+            <strong>🗡️ 伝説の剣</strong>
+            <p>攻撃力が2アップする</p>
+            <strong>50コイン</strong>
+        </div>
+        <button data-item="sword">購入</button>
+    </div>
+
+    <div class="shop-item">
+        <div>
+            <strong>🛡️ 守りの盾</strong>
+            <p>所持していると反撃ダメージを軽減</p>
+            <strong>40コイン</strong>
+        </div>
+        <button data-item="shield">購入</button>
+    </div>
+
+    <div class="shop-item">
+        <div>
+            <strong>❤️ 回復ポーション</strong>
+            <p>プレイヤーのHPを回復する</p>
+            <strong>20コイン</strong>
+        </div>
+        <button data-item="potion">購入</button>
+    </div>
+</section>
+
+</main>
+
+<script>
+// ===================================
+// 保存データ
+// ===================================
+
+const STORAGE_KEY = "questRPGManualFixed";
+
+const defaultData = {
+    tasks: [],
+    coins: 0,
+    exp: 0,
+    kills: 0,
+    tickets: 0,
+    sword: 0,
+    shield: 0,
+    playerHp: 100,
+    inBattle: false,
+    monster: null
+};
+
+function loadData() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return { ...defaultData };
+
+        const parsed = JSON.parse(saved);
+
+        return {
+            ...defaultData,
+            ...parsed,
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : []
+        };
+    } catch (error) {
+        console.error("保存データの読み込みエラー", error);
+        return { ...defaultData };
+    }
+}
+
+let data = loadData();
+
+function saveData() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (error) {
+        console.error("保存エラー", error);
+    }
+}
+
+// ===================================
+// モンスター一覧
+// ===================================
+
+const monsters = [
+    { name: "スライム", emoji: "🟢", hp: 4, reward: 10, boss: false },
+    { name: "ゴブリン", emoji: "👺", hp: 5, reward: 15, boss: false },
+    { name: "コウモリ", emoji: "🦇", hp: 4, reward: 12, boss: false },
+    { name: "炎のオオカミ", emoji: "🐺", hp: 6, reward: 18, boss: false },
+    { name: "オーク", emoji: "👹", hp: 7, reward: 20, boss: false },
+    { name: "氷の精霊", emoji: "🧚", hp: 6, reward: 20, boss: false },
+    { name: "ユニコーン", emoji: "🦄", hp: 8, reward: 30, boss: false },
+    { name: "グリフォン", emoji: "🦅", hp: 9, reward: 35, boss: false },
+    { name: "古代のドラゴン", emoji: "🐉", hp: 12, reward: 50, boss: true },
+    { name: "魔王の使い", emoji: "😈", hp: 10, reward: 40, boss: true }
+];
+
+// ===================================
+// 画面表示
+// ===================================
+
+function updateStatus() {
+    document.getElementById("coins").textContent = data.coins;
+    document.getElementById("level").textContent =
+        Math.floor(data.exp / 100) + 1;
+    document.getElementById("exp").textContent = data.exp;
+    document.getElementById("kills").textContent = data.kills;
+    document.getElementById("tickets").textContent = data.tickets;
+    document.getElementById("shopCoins").textContent = data.coins;
+}
+
+function updateProgress() {
+    const total = data.tasks.length;
+    const completed = data.tasks.filter(t => t.done).length;
+
+    document.getElementById("progressText").textContent =
+        completed + " / " + total;
+
+    document.getElementById("progressFill").style.width =
+        (total === 0 ? 0 : completed / total * 100) + "%";
+}
+
+function updateBattle() {
+    const startButton = document.getElementById("startBattleBtn");
+    const attackButton = document.getElementById("attackBtn");
+
+    startButton.disabled = data.inBattle || data.tickets <= 0;
+    attackButton.disabled = !data.inBattle;
+
+    if (data.inBattle && data.monster) {
+        document.getElementById("monster").textContent =
+            data.monster.emoji;
+
+        document.getElementById("monster").className =
+            "monster" + (data.monster.boss ? " boss" : "");
+
+        document.getElementById("monsterName").textContent =
+            data.monster.name;
+
+        document.getElementById("monsterHpText").textContent =
+            "HP：" + data.monster.hp + " / " + data.monster.maxHp;
+
+        document.getElementById("monsterHpBar").style.width =
+            (data.monster.hp / data.monster.maxHp * 100) + "%";
+
+        document.getElementById("battleInfo").textContent =
+            "モンスターを倒そう！";
+    } else {
+        document.getElementById("monster").textContent = "❔";
+        document.getElementById("monster").className = "monster";
+
+        document.getElementById("monsterName").textContent =
+            "対戦待ち";
+
+        document.getElementById("monsterHpText").textContent = "HP：---";
+        document.getElementById("monsterHpBar").style.width = "0%";
+
+        if (data.tickets > 0) {
+            document.getElementById("battleInfo").textContent =
+                "対戦チケットがあります！";
+        } else {
+            document.getElementById("battleInfo").textContent =
+                "タスクを完了してチケットを獲得しよう！";
+        }
+    }
+}
+
+function renderAll() {
+    renderTasks();
+    updateStatus();
+    updateProgress();
+    updateBattle();
+}
+
+// ===================================
+// タスク
+// ===================================
+
+function addTask() {
+    const input = document.getElementById("taskInput");
+    const text = input.value.trim();
+
+    if (!text) {
+        input.focus();
+        return;
+    }
+
+    data.tasks.push({
+        id: Date.now() + Math.random(),
+        text: text,
+        done: false
+    });
+
+    input.value = "";
+    saveData();
+    renderAll();
+    input.focus();
+}
+
+function completeTask(id) {
+    const task = data.tasks.find(t => t.id === id);
+
+    if (!task || task.done) return;
+
+    task.done = true;
+
+    // このタスクからチケットを1枚だけ獲得
+    data.tickets += 1;
+
+    saveData();
+    renderAll();
+
+    showMessage("クエスト達成！チケットを1枚獲得！");
+    alert("タスク完了！\n対戦チケットを1枚獲得しました！");
+}
+
+function deleteTask(id) {
+    data.tasks = data.tasks.filter(t => t.id !== id);
+    saveData();
+    renderAll();
+}
+
+function readTask(text) {
+    if (!window.speechSynthesis) {
+        alert("読み上げに対応していないブラウザです。");
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "ja-JP";
+    window.speechSynthesis.speak(speech);
+}
+
+function renderTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    data.tasks.forEach(task => {
+        const row = document.createElement("div");
+        row.className = "task" + (task.done ? " done" : "");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.done;
+        checkbox.disabled = task.done;
+
+        checkbox.addEventListener("change", () => {
+            if (checkbox.checked) completeTask(task.id);
+        });
+
+        const text = document.createElement("span");
+        text.className = "task-text";
+        text.textContent = task.text;
+
+        const readButton = document.createElement("button");
+        readButton.className = "read-btn";
+        readButton.textContent = "🔊";
+        readButton.addEventListener("click", () => readTask(task.text));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-btn";
+        deleteButton.textContent = "削除";
+        deleteButton.addEventListener("click", () => deleteTask(task.id));
+
+        row.append(checkbox, text, readButton, deleteButton);
+        list.appendChild(row);
+    });
+}
+
+// ===================================
+// バトル開始
+// ===================================
+
+function startBattle() {
+    // すでに戦闘中なら開始しない
+    if (data.inBattle) {
+        showMessage("すでにバトル中です！");
+        return;
+    }
+
+    // チケットがなければ開始しない
+    if (data.tickets < 1) {
+        showMessage("チケットがありません。タスクを完了しよう！");
+        updateBattle();
+        return;
+    }
+
+    const normalMonsters = monsters.filter(m => !m.boss);
+    const bossMonsters = monsters.filter(m => m.boss);
+
+    let selected;
+
+    if (Math.random() < 0.2) {
+        selected = bossMonsters[
+            Math.floor(Math.random() * bossMonsters.length)
+        ];
+    } else {
+        selected = normalMonsters[
+            Math.floor(Math.random() * normalMonsters.length)
+        ];
+    }
+
+    // チケットを1枚だけ消費
+    data.tickets--;
+
+    // モンスターの状態を保存
+    data.monster = {
+        name: selected.name,
+        emoji: selected.emoji,
+        hp: selected.hp,
+        maxHp: selected.hp,
+        reward: selected.reward,
+        boss: selected.boss
+    };
+
+    data.inBattle = true;
+
+    saveData();
+    renderAll();
+
+    showMessage(selected.name + " が現れた！");
+}
+
+// ===================================
+// モンスターへの攻撃
+// ===================================
+
+function attackMonster() {
+    if (!data.inBattle || !data.monster) {
+        showMessage("対戦を開始してください！");
+        updateBattle();
+        return;
+    }
+
+    const damage = 1 + data.sword * 2;
+
+    data.monster.hp = Math.max(
+        0,
+        data.monster.hp - damage
+    );
+
+    const monsterElement = document.getElementById("monster");
+
+    monsterElement.classList.remove("hit", "attack");
+    void monsterElement.offsetWidth;
+    monsterElement.classList.add("hit");
+
+    if (data.monster.hp <= 0) {
+        defeatMonster();
+        return;
+    }
+
+    document.getElementById("monsterHpText").textContent =
+        "HP：" + data.monster.hp + " / " + data.monster.maxHp;
+
+    document.getElementById("monsterHpBar").style.width =
+        (data.monster.hp / data.monster.maxHp * 100) + "%";
+
+    showMessage(damage + " ダメージ！あと少し！");
+    saveData();
+}
+
+// ===================================
+// 討伐成功
+// ===================================
+
+function defeatMonster() {
+    const defeated = data.monster;
+
+    data.coins += defeated.reward;
+    data.exp += defeated.boss ? 50 : 20;
+    data.kills += 1;
+
+    data.inBattle = false;
+    data.monster = null;
+
+    saveData();
+    renderAll();
+
+    showMessage(
+        "🎉 討伐成功！ " +
+        defeated.reward + "コインと経験値を獲得！"
+    );
+
+    document.getElementById("battleInfo").textContent =
+        "モンスターを倒した！おめでとう！";
+}
+
+// ===================================
+// ショップ
+// ===================================
+
+function buyItem(item) {
+    const prices = {
+        sword: 50,
+        shield: 40,
+        potion: 20
+    };
+
+    const price = prices[item];
+
+    if (data.coins < price) {
+        alert("コインが足りません！");
+        return;
+    }
+
+    data.coins -= price;
+
+    if (item === "sword") {
+        data.sword++;
+        alert("剣を購入！攻撃力が2アップ！");
+    }
+
+    if (item === "shield") {
+        data.shield++;
+        alert("盾を購入！防御力がアップ！");
+    }
+
+    if (item === "potion") {
+        data.playerHp = Math.min(100, data.playerHp + 30);
+        alert("ポーションを購入！HPが回復！");
+    }
+
+    saveData();
+    updateStatus();
+}
+
+// ===================================
+// タブ切り替え
+// ===================================
+
+document.querySelectorAll("[data-tab]").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll("[data-tab]").forEach(b => {
+            b.classList.remove("active");
+        });
+
+        document.querySelectorAll(".panel").forEach(panel => {
+            panel.classList.remove("active");
+        });
+
+        button.classList.add("active");
+        document.getElementById(button.dataset.tab).classList.add("active");
+    });
+});
+
+// ===================================
+// BGM
+// ===================================
+
+let audioContext = null;
+let musicTimer = null;
+let musicPlaying = false;
+let musicIndex = 0;
+
+const melody = [
+    523, 659, 784, 659,
+    587, 698, 880, 698,
+    523, 659, 784, 1047,
+    880, 784, 659, 587
+];
+
+function playNote(frequency) {
+    if (!audioContext) return;
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = "triangle";
+    oscillator.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(0.001, audioContext.currentTime);
+    gain.gain.linearRampToValueAtTime(
+        0.07,
+        audioContext.currentTime + 0.04
+    );
+    gain.gain.linearRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + 0.3
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.32);
+}
+
+async function toggleMusic() {
+    const AudioClass = window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioClass) {
+        alert("このブラウザはBGMに対応していません。");
+        return;
+    }
+
+    if (musicPlaying) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+        musicPlaying = false;
+
+        document.getElementById("musicBtn").textContent = "🎵 BGM ON";
+        return;
+    }
+
+    try {
+        if (!audioContext) {
+            audioContext = new AudioClass();
+        }
+
+        await audioContext.resume();
+
+        musicPlaying = true;
+        document.getElementById("musicBtn").textContent = "🔇 BGM OFF";
+
+        playNote(melody[musicIndex]);
+        musicIndex = (musicIndex + 1) % melody.length;
+
+        musicTimer = setInterval(() => {
+            playNote(melody[musicIndex]);
+            musicIndex = (musicIndex + 1) % melody.length;
+        }, 350);
+
+    } catch (error) {
+        console.error("BGMの再生エラー", error);
+        musicPlaying = false;
+        document.getElementById("musicBtn").textContent = "🎵 BGM ON";
+    }
+}
+
+// ===================================
+// ボタンのイベント設定
+// ===================================
+
+document.getElementById("addTaskBtn")
+    .addEventListener("click", addTask);
+
+document.getElementById("taskInput")
+    .addEventListener("keydown", event => {
+        if (event.key === "Enter") addTask();
+    });
+
+document.getElementById("startBattleBtn")
+    .addEventListener("click", startBattle);
+
+document.getElementById("attackBtn")
+    .addEventListener("click", attackMonster);
+
+document.getElementById("musicBtn")
+    .addEventListener("click", toggleMusic);
+
+document.querySelectorAll("[data-item]").forEach(button => {
+    button.addEventListener("click", () => {
+        buyItem(button.dataset.item);
+    });
+});
+
+// ===================================
+// 最初の画面表示
+// ===================================
+
+renderAll();
+
+</script>
+</body>
+</html>
